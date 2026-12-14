@@ -1,0 +1,1116 @@
+openapi: 3.0.3
+info:
+  title: سعرلي LY (Saerli LY) API
+  version: 1.0.0
+  description: |
+    واجهة برمجة التطبيقات الرسمية لمنصة **سعرلي LY** لمقارنة أسعار المواد الغذائية في السوق الليبي.
+    - العملة: الدينار الليبي (د.ل)
+    - اللغة: العربية (RTL)
+    - المصادقة: Bearer JWT (Access Token + Refresh Token)
+servers:
+  - url: http://localhost:4000
+    description: خادم التطوير المحلي (Local Development)
+
+tags:
+  - name: System
+    description: حالة الخادم والإعدادات العامة
+  - name: Auth
+    description: التسجيل، تسجيل الدخول، تحديث الرمز، وحذف الحساب
+  - name: Users
+    description: إعدادات حساب المستخدم وتحديد الدور
+  - name: Categories
+    description: التصنيفات الغذائية العامة
+  - name: Products
+    description: البحث العام ومقارنة الأسعار وحساب المسافة
+  - name: Merchant
+    description: لوحة التاجر، بيانات المتجر، وإدارة المنتجات
+  - name: Upload
+    description: رفع صور المنتجات
+  - name: Admin
+    description: لوحة تحكم الإدارة وتفعيل اشتراكات التجار
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: أدخل رمز الدخول (Access Token) بصيغة JWT للمسارات المحمية
+
+  schemas:
+    ErrorResponse:
+      type: object
+      required:
+        - success
+        - error
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: object
+          required:
+            - code
+            - message
+          properties:
+            code:
+              type: string
+              example: VALIDATION_ERROR
+            message:
+              type: string
+              example: يرجى التحقق من البيانات المدخلة
+            details:
+              nullable: true
+              example:
+                - field: phone
+                  message: يرجى إدخال رقم هاتف ليبي صحيح (مثال: 0912345678)
+
+    PaginationMeta:
+      type: object
+      properties:
+        page:
+          type: integer
+          example: 1
+        limit:
+          type: integer
+          example: 20
+        total:
+          type: integer
+          example: 42
+        totalPages:
+          type: integer
+          example: 3
+        hasNext:
+          type: boolean
+          example: true
+        hasPrev:
+          type: boolean
+          example: false
+
+    MerchantSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        shopName:
+          type: string
+          example: سوق البركة للمواد الغذائية
+        city:
+          type: string
+          example: طرابلس
+        address:
+          type: string
+          example: شارع الجمهورية، بالقرب من ميدان الشهداء
+        lat:
+          type: number
+          format: float
+          example: 32.8872
+        lng:
+          type: number
+          format: float
+          example: 13.1913
+        isActive:
+          type: boolean
+          example: true
+        subscriptionEnd:
+          type: string
+          format: date-time
+          nullable: true
+          example: 2027-01-10T12:00:00.000Z
+        daysLeft:
+          type: integer
+          example: 25
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 10
+        name:
+          type: string
+          example: أحمد الفيتوري
+        phone:
+          type: string
+          example: "0921111111"
+        role:
+          type: string
+          nullable: true
+          enum: [citizen, merchant, admin]
+          example: citizen
+        createdAt:
+          type: string
+          format: date-time
+        merchant:
+          $ref: '#/components/schemas/MerchantSummary'
+          nullable: true
+
+    AuthTokensResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+          properties:
+            user:
+              $ref: '#/components/schemas/User'
+            accessToken:
+              type: string
+              example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+            refreshToken:
+              type: string
+              example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 2
+        name:
+          type: string
+          example: زيوت ودهون
+
+    ProductSearchItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 7
+        name:
+          type: string
+          example: زيت ذرة عافية
+        price:
+          type: number
+          format: float
+          example: 11.9
+        unit:
+          type: string
+          enum: [كجم, لتر, علبة, حبة]
+          example: لتر
+        expiryDate:
+          type: string
+          format: date
+          example: "2027-06-30"
+        imageUrl:
+          type: string
+          nullable: true
+          example: http://localhost:4000/uploads/sample-oil.jpg
+        description:
+          type: string
+          nullable: true
+          example: عرض خاص على زيت الذرة الصافي 1 لتر
+        createdAt:
+          type: string
+          format: date-time
+        category:
+          $ref: '#/components/schemas/Category'
+        merchant:
+          type: object
+          properties:
+            id:
+              type: integer
+              example: 2
+            shopName:
+              type: string
+              example: مجمع النخيل الغذائي
+            city:
+              type: string
+              example: طرابلس
+            address:
+              type: string
+              example: حي الأندلس، الشارع الرئيسي
+            lat:
+              type: number
+              example: 32.8752
+            lng:
+              type: number
+              example: 13.1492
+        distanceKm:
+          type: number
+          nullable: true
+          example: 4.15
+
+    MerchantProductInput:
+      type: object
+      required:
+        - name
+        - price
+        - unit
+        - categoryId
+        - expiryDate
+      properties:
+        name:
+          type: string
+          example: أرز بسمتي هندي فاخر
+        price:
+          type: number
+          example: 8.75
+        unit:
+          type: string
+          enum: [كجم, لتر, علبة, حبة]
+          example: كجم
+        categoryId:
+          type: integer
+          example: 1
+        expiryDate:
+          type: string
+          format: date
+          example: "2027-08-15"
+        imageUrl:
+          type: string
+          nullable: true
+          example: http://localhost:4000/uploads/rice.jpg
+        description:
+          type: string
+          maxLength: 150
+          nullable: true
+          example: أرز بسمتي طويل الحبة درجة أولى
+
+paths:
+  /:
+    get:
+      tags: [System]
+      summary: الصفحة الرئيسية للـ API
+      description: تعرض حالة الخادم ورابط التوثيق التفاعلي
+      responses:
+        '200':
+          description: نجاح
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      name:
+                        type: string
+                        example: سعرلي LY API
+                      docs:
+                        type: string
+                        example: http://localhost:4000/api-docs
+                      health:
+                        type: string
+                        example: http://localhost:4000/health
+
+  /health:
+    get:
+      tags: [System]
+      summary: فحص جاهزية الخادم
+      responses:
+        '200':
+          description: الخادم يعمل بشكل سليم
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      status:
+                        type: string
+                        example: ok
+                      service:
+                        type: string
+                        example: saerli-ly-backend
+
+  /config/public:
+    get:
+      tags: [System]
+      summary: الإعدادات العامة للتطبيق
+      description: يعيد حالة تفعيل OTP وأرقام تواصل الإدارة المخصصة
+      responses:
+        '200':
+          description: نجاح
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      otpEnabled:
+                        type: boolean
+                        example: false
+                      adminPhone:
+                        type: string
+                        example: "+218910000000"
+                      adminWhatsapp:
+                        type: string
+                        example: "+218910000000"
+
+  /auth/otp/send:
+    post:
+      tags: [Auth]
+      summary: إرسال رمز التحقق OTP (عند التفعيل)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone]
+              properties:
+                phone:
+                  type: string
+                  example: "0912345678"
+      responses:
+        '200':
+          description: تم إرسال رمز التحقق
+        '400':
+          description: OTP غير مفعل
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: إنشاء حساب جديد
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, phone, password]
+              properties:
+                name:
+                  type: string
+                  example: عمر الترهوني
+                phone:
+                  type: string
+                  example: "0915556677"
+                password:
+                  type: string
+                  minLength: 6
+                  example: "Secret@123"
+                otpCode:
+                  type: string
+                  example: "1234"
+      responses:
+        '201':
+          description: تم إنشاء الحساب بنجاح
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthTokensResponse'
+        '409':
+          description: رقم الهاتف مسجل مسبقاً
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: خطأ في التحقق من البيانات
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: تسجيل الدخول
+      description: |
+        حسابات التجربة الافتراضية بعد تشغيل seed:
+        - الإدارة: `0910000000` / `Admin@123456`
+        - تاجر مفعل: `0912222221` / `Merchant@123`
+        - تاجر منتهي: `0912222224` / `Merchant@123`
+        - مواطن: `0921111111` / `Citizen@123`
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, password]
+              properties:
+                phone:
+                  type: string
+                  example: "0910000000"
+                password:
+                  type: string
+                  example: "Admin@123456"
+      responses:
+        '200':
+          description: تم تسجيل الدخول بنجاح
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthTokensResponse'
+        '401':
+          description: بيانات الدخول غير صحيحة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: تحديث رمز الدخول (Refresh Token Rotation)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken:
+                  type: string
+                  example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+      responses:
+        '200':
+          description: تم إصدار رموز جديدة بنجاح
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthTokensResponse'
+        '401':
+          description: رمز التحديث منتهي أو غير صالح
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: تسجيل الخروج وإلغاء رمز التحديث
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                refreshToken:
+                  type: string
+                  example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+      responses:
+        '200':
+          description: تم تسجيل الخروج بنجاح
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: جلب بيانات المستخدم الحالي
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: بيانات الحساب
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      user:
+                        $ref: '#/components/schemas/User'
+        '401':
+          description: غير مصرح
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/account:
+    delete:
+      tags: [Auth]
+      summary: حذف الحساب نهائياً (متطلب App Store)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: تم حذف الحساب وجميع بياناته بنجاح
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: تم حذف الحساب وجميع بياناته بنجاح
+        '401':
+          description: غير مصرح
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /users/me/role:
+    patch:
+      tags: [Users]
+      summary: اختيار نوع الحساب مرة واحدة بعد التسجيل
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              properties:
+                role:
+                  type: string
+                  enum: [citizen, merchant]
+                  example: merchant
+      responses:
+        '200':
+          description: تم حفظ الدور وإصدار Access Token محدث
+        '409':
+          description: تم تحديد الدور مسبقاً ولا يمكن تغييره
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /categories:
+    get:
+      tags: [Categories]
+      summary: جلب جميع التصنيفات الغذائية
+      responses:
+        '200':
+          description: قائمة التصنيفات
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Category'
+
+  /products/search:
+    get:
+      tags: [Products]
+      summary: البحث عن المنتجات الغذائية ومقارنة الأسعار
+      description: |
+        يرتب النتائج افتراضياً من الأرخص إلى الأغلى (`price_asc`)، ويستبعد تلقائياً منتجات التجار غير المفعلين والمنتجات منتهية الصلاحية، ويحسب المسافة عبر معادلة Haversine عند تمرير `lat` و`lng`.
+      parameters:
+        - in: query
+          name: q
+          schema:
+            type: string
+          description: كلمة البحث في اسم المنتج أو وصفه
+          example: زيت
+        - in: query
+          name: category
+          schema:
+            type: integer
+          description: معرف التصنيف الغذائي
+          example: 2
+        - in: query
+          name: lat
+          schema:
+            type: number
+            format: float
+          description: خط العرض للمواطن
+          example: 32.8872
+        - in: query
+          name: lng
+          schema:
+            type: number
+            format: float
+          description: خط الطول للمواطن
+          example: 13.1913
+        - in: query
+          name: maxDistance
+          schema:
+            type: number
+            format: float
+          description: أقصى مسافة بالكيلومتر (مثال 5 أو 10 أو 20)
+          example: 20
+        - in: query
+          name: sort
+          schema:
+            type: string
+            enum: [price_asc, price_desc, distance_asc]
+            default: price_asc
+          description: طريقة الترتيب (الافتراضي من الأرخص للأغلى)
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+            maximum: 50
+      responses:
+        '200':
+          description: نتائج البحث مرتبة ومقسمة لصفحات
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ProductSearchItem'
+                  meta:
+                    $ref: '#/components/schemas/PaginationMeta'
+
+  /products/{id}:
+    get:
+      tags: [Products]
+      summary: تفاصيل منتج ومعلومات المتجر
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          example: 1
+        - in: query
+          name: lat
+          schema:
+            type: number
+          example: 32.8872
+        - in: query
+          name: lng
+          schema:
+            type: number
+          example: 13.1913
+      responses:
+        '200':
+          description: تفاصيل المنتج
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/ProductSearchItem'
+        '404':
+          description: المنتج غير موجود أو غير متاح
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /merchant/me:
+    get:
+      tags: [Merchant]
+      summary: لوحة معلومات التاجر وحالة الاشتراك
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: بيانات المتجر وحالة الاشتراك وعدد المنتجات
+        '403':
+          description: يتطلب حساب تاجر
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    patch:
+      tags: [Merchant]
+      summary: إعداد أو تحديث بيانات المتجر والموقع
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [shopName, city, address, lat, lng]
+              properties:
+                shopName:
+                  type: string
+                  example: سوق البركة للمواد الغذائية
+                city:
+                  type: string
+                  example: طرابلس
+                address:
+                  type: string
+                  example: شارع الجمهورية، بالقرب من ميدان الشهداء
+                lat:
+                  type: number
+                  example: 32.8872
+                lng:
+                  type: number
+                  example: 13.1913
+      responses:
+        '200':
+          description: تم حفظ بيانات المتجر بنجاح
+
+  /merchant/products:
+    get:
+      tags: [Merchant]
+      summary: قائمة منتجات التاجر مع شارة انتهاء الصلاحية
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+          example: أرز
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: قائمة منتجات التاجر
+    post:
+      tags: [Merchant]
+      summary: إضافة منتج جديد (يتطلب اشتراكاً مفعلاً)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MerchantProductInput'
+      responses:
+        '201':
+          description: تم إضافة المنتج بنجاح
+        '403':
+          description: الاشتراك منتهي
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /merchant/products/{id}:
+    patch:
+      tags: [Merchant]
+      summary: تعديل منتج للتاجر
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MerchantProductInput'
+      responses:
+        '200':
+          description: تم تعديل المنتج بنجاح
+        '403':
+          description: الاشتراك منتهي
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      tags: [Merchant]
+      summary: حذف منتج للتاجر
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: تم حذف المنتج بنجاح
+
+  /upload/image:
+    post:
+      tags: [Upload]
+      summary: رفع صورة منتج (JPG/PNG/WebP بحد أقصى 5 ميجابايت)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [image]
+              properties:
+                image:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: تم رفع الصورة بنجاح
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      imageUrl:
+                        type: string
+                        example: http://localhost:4000/uploads/1734200000-product.jpg
+
+  /admin/stats:
+    get:
+      tags: [Admin]
+      summary: إحصائيات لوحة التحكم
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: إحصائيات التجار والمنتجات والمواطنين
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      totalMerchants:
+                        type: integer
+                        example: 4
+                      activeMerchants:
+                        type: integer
+                        example: 3
+                      expiringWithin7Days:
+                        type: integer
+                        example: 1
+                      totalProducts:
+                        type: integer
+                        example: 14
+                      totalCitizens:
+                        type: integer
+                        example: 1
+
+  /admin/merchants:
+    get:
+      tags: [Admin]
+      summary: قائمة التجار مع البحث والتصفية
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+          example: البركة
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [all, active, expired]
+            default: all
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: قائمة التجار
+
+  /admin/merchants/{id}:
+    get:
+      tags: [Admin]
+      summary: تفاصيل التاجر وسجل الاشتراكات
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          example: 1
+      responses:
+        '200':
+          description: تفاصيل التاجر وسجل التفعيلات
+
+  /admin/merchants/{id}/activate:
+    post:
+      tags: [Admin]
+      summary: تفعيل أو تجديد اشتراك التاجر وتسجيل العملية
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          example: 4
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                days:
+                  type: integer
+                  default: 30
+                  example: 30
+                note:
+                  type: string
+                  example: تم التحويل عبر مصرف الجمهورية
+                renew:
+                  type: boolean
+                  default: false
+      responses:
+        '200':
+          description: تم تفعيل اشتراك التاجر بنجاح
+
+  /admin/merchants/{id}/deactivate:
+    post:
+      tags: [Admin]
+      summary: تعطيل اشتراك التاجر يدوياً
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          example: 4
+      responses:
+        '200':
+          description: تم تعطيل التاجر بنجاح
+
+  /admin/categories:
+    get:
+      tags: [Admin]
+      summary: قائمة التصنيفات مع عدد المنتجات
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: قائمة التصنيفات
+    post:
+      tags: [Admin]
+      summary: إضافة تصنيف جديد
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                  example: مشروبات وعصائر
+      responses:
+        '201':
+          description: تم إنشاء التصنيف بنجاح
+
+  /admin/categories/{id}:
+    patch:
+      tags: [Admin]
+      summary: تعديل اسم التصنيف
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                  example: مشروبات باردة وساخنة
+      responses:
+        '200':
+          description: تم تحديث التصنيف بنجاح
+    delete:
+      tags: [Admin]
+      summary: حذف تصنيف
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: تم حذف التصنيف بنجاح
+        '409':
+          description: لا يمكن حذف التصنيف لوجود منتجات مرتبطة به
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'

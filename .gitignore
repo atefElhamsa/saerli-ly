@@ -1,0 +1,14 @@
+.DS_Store
+*.log
+.env
+.env.*
+!.env.example
+key.properties
+*.jks
+*.keystore
+ios/Flutter/ephemeral/
+ios/Pods/
+android/.gradle/
+.idea/
+.vscode/
+
