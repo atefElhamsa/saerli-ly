@@ -44,7 +44,7 @@ class _AppButtonState extends State<AppButton> {
         fgColor = Colors.white;
         break;
       case AppButtonVariant.accent:
-        bgColor = AppColors.accent;
+        bgColor = AppColors.primary;
         fgColor = Colors.white;
         break;
       case AppButtonVariant.outlined:
@@ -80,10 +80,9 @@ class _AppButtonState extends State<AppButton> {
                   widget.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context)
-                      .textTheme
-                      .labelLarge
-                      ?.copyWith(color: fgColor),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelLarge?.copyWith(color: fgColor),
                 ),
               ),
             ],
