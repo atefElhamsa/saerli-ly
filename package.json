@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "cd backend && npm install && npm run build",
-    "start": "cd backend && npm run start"
+    "build": "if [ -d backend ]; then cd backend && npm install && npm run build; else npm install && npm run build; fi",
+    "start": "if [ -d backend ]; then cd backend && npm run start; else npm run start; fi"
   }
 }
