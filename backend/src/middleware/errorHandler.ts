@@ -29,6 +29,28 @@ export function errorHandler(
     return;
   }
 
+  if (err instanceof Prisma.PrismaClientInitializationError) {
+    console.error('Prisma Initialization Error:', err.message);
+    sendError(
+      res,
+      500,
+      'DATABASE_CONNECTION_ERROR',
+      'تعذر الاتصال بقاعدة البيانات. يرجى التأكد من إضافة PostgreSQL وربط DATABASE_URL في Railway'
+    );
+    return;
+  }
+
+  if (err instanceof Prisma.PrismaClientUnknownRequestError) {
+    console.error('Prisma Unknown Error:', err.message);
+    sendError(
+      res,
+      500,
+      'DATABASE_ERROR',
+      'حدث خطأ أثناء الاستعلام من قاعدة البيانات'
+    );
+    return;
+  }
+
   if (err instanceof Prisma.PrismaClientKnownRequestError) {
     if (err.code === 'P2002') {
       sendError(res, 409, 'DUPLICATE_ENTRY', 'البيانات مسجلة مسبقاً');
