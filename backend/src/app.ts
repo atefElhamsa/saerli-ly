@@ -100,15 +100,17 @@ export function createApp() {
     })
   );
 
+  // app.get('/', (_req, res) => {
+  //   sendSuccess(res, {
+  //     name: 'سعرلي LY API',
+  //     status: 'running',
+  //     health: `${env.APP_BASE_URL.replace(/\/$/, '')}/health`,
+  //     docs: `${env.APP_BASE_URL.replace(/\/$/, '')}/api-docs`,
+  //   });
+  // });
   app.get('/', (_req, res) => {
-    sendSuccess(res, {
-      name: 'سعرلي LY API',
-      status: 'running',
-      health: `${env.APP_BASE_URL.replace(/\/$/, '')}/health`,
-      docs: `${env.APP_BASE_URL.replace(/\/$/, '')}/api-docs`,
-    });
+    res.redirect('/api-docs/');
   });
-
   app.get('/health', (_req, res) => {
     sendSuccess(res, { status: 'ok', service: 'saerli-ly-backend' });
   });
