@@ -99,15 +99,6 @@ export function createApp() {
       customSiteTitle: 'سعرلي LY - توثيق API',
     })
   );
-
-  // app.get('/', (_req, res) => {
-  //   sendSuccess(res, {
-  //     name: 'سعرلي LY API',
-  //     status: 'running',
-  //     health: `${env.APP_BASE_URL.replace(/\/$/, '')}/health`,
-  //     docs: `${env.APP_BASE_URL.replace(/\/$/, '')}/api-docs`,
-  //   });
-  // });
   app.get('/', (_req, res) => {
     res.redirect('/api-docs/');
   });

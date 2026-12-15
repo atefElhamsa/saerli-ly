@@ -8,6 +8,8 @@ info:
     - اللغة: العربية (RTL)
     - المصادقة: Bearer JWT (Access Token + Refresh Token)
 servers:
+  - url: https://saerli-ly-production.up.railway.app
+    description: خادم الإنتاج (Railway)
   - url: http://localhost:4000
     description: خادم التطوير المحلي (Local Development)
 

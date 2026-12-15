@@ -9,7 +9,7 @@ abstract final class AppConfig {
 
   static const String apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://localhost:4000',
+    defaultValue: 'https://saerli-ly-production.up.railway.app',
   );
 
   static const String defaultAdminPhone = String.fromEnvironment(
