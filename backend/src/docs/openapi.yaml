@@ -1,35 +1,37 @@
 openapi: 3.0.3
 info:
-  title: سعرلي LY (Saerli LY) API
+  title: Saerli LY API
   version: 1.0.0
   description: |
-    واجهة برمجة التطبيقات الرسمية لمنصة **سعرلي LY** لمقارنة أسعار المواد الغذائية في السوق الليبي.
-    - العملة: الدينار الليبي (د.ل)
-    - اللغة: العربية (RTL)
-    - المصادقة: Bearer JWT (Access Token + Refresh Token)
+    Official API for **Saerli LY**, a food price comparison platform for the Libyan market.
+    - Currency: Libyan Dinar (LYD)
+    - App language: Arabic (RTL)
+    - Authentication: Bearer JWT (Access Token + Refresh Token)
+
+    Note: error messages returned by the API at runtime are in Arabic because the mobile app shows them to end users. The examples below are in English for documentation purposes.
 servers:
   - url: https://saerli-ly-production.up.railway.app
-    description: خادم الإنتاج (Railway)
+    description: Production server (Railway)
   - url: http://localhost:4000
-    description: خادم التطوير المحلي (Local Development)
+    description: Local development server
 
 tags:
   - name: System
-    description: حالة الخادم والإعدادات العامة
+    description: Server status and public settings
   - name: Auth
-    description: التسجيل، تسجيل الدخول، تحديث الرمز، وحذف الحساب
+    description: Register, login, token refresh, and account deletion
   - name: Users
-    description: إعدادات حساب المستخدم وتحديد الدور
+    description: User account settings and role selection
   - name: Categories
-    description: التصنيفات الغذائية العامة
+    description: Public food categories
   - name: Products
-    description: البحث العام ومقارنة الأسعار وحساب المسافة
+    description: Public search, price comparison, and distance calculation
   - name: Merchant
-    description: لوحة التاجر، بيانات المتجر، وإدارة المنتجات
+    description: Merchant dashboard, shop details, and product management
   - name: Upload
-    description: رفع صور المنتجات
+    description: Product image upload
   - name: Admin
-    description: لوحة تحكم الإدارة وتفعيل اشتراكات التجار
+    description: Admin panel and merchant subscription activation
 
 components:
   securitySchemes:
@@ -37,7 +39,7 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: أدخل رمز الدخول (Access Token) بصيغة JWT للمسارات المحمية
+      description: Enter the JWT access token for protected routes
 
   schemas:
     ErrorResponse:
@@ -60,12 +62,12 @@ components:
               example: VALIDATION_ERROR
             message:
               type: string
-              example: يرجى التحقق من البيانات المدخلة
+              example: Please check the submitted data
             details:
               nullable: true
               example:
                 - field: phone
-                  message: يرجى إدخال رقم هاتف ليبي صحيح (مثال: 0912345678)
+                  message: Please enter a valid Libyan phone number (e.g. 0912345678)
 
     PaginationMeta:
       type: object
@@ -97,13 +99,13 @@ components:
           example: 1
         shopName:
           type: string
-          example: سوق البركة للمواد الغذائية
+          example: Al-Baraka Food Market
         city:
           type: string
-          example: طرابلس
+          example: Tripoli
         address:
           type: string
-          example: شارع الجمهورية، بالقرب من ميدان الشهداء
+          example: Al-Jumhuriya Street, near Martyrs' Square
         lat:
           type: number
           format: float
@@ -132,7 +134,7 @@ components:
           example: 10
         name:
           type: string
-          example: أحمد الفيتوري
+          example: Ahmed Al-Fitouri
         phone:
           type: string
           example: "0921111111"
@@ -174,7 +176,7 @@ components:
           example: 2
         name:
           type: string
-          example: زيوت ودهون
+          example: Oils and Fats
 
     ProductSearchItem:
       type: object
@@ -184,13 +186,14 @@ components:
           example: 7
         name:
           type: string
-          example: زيت ذرة عافية
+          example: Afia Corn Oil
         price:
           type: number
           format: float
           example: 11.9
         unit:
           type: string
+          description: Unit of sale. The values are Arabic because the API validates them as-is (كجم = kg, لتر = liter, علبة = pack/can, حبة = piece).
           enum: [كجم, لتر, علبة, حبة]
           example: لتر
         expiryDate:
@@ -204,7 +207,7 @@ components:
         description:
           type: string
           nullable: true
-          example: عرض خاص على زيت الذرة الصافي 1 لتر
+          example: Special offer on pure corn oil, 1 liter
         createdAt:
           type: string
           format: date-time
@@ -218,13 +221,13 @@ components:
               example: 2
             shopName:
               type: string
-              example: مجمع النخيل الغذائي
+              example: Al-Nakheel Food Complex
             city:
               type: string
-              example: طرابلس
+              example: Tripoli
             address:
               type: string
-              example: حي الأندلس، الشارع الرئيسي
+              example: Al-Andalus District, Main Street
             lat:
               type: number
               example: 32.8752
@@ -247,12 +250,13 @@ components:
       properties:
         name:
           type: string
-          example: أرز بسمتي هندي فاخر
+          example: Premium Indian Basmati Rice
         price:
           type: number
           example: 8.75
         unit:
           type: string
+          description: Unit of sale. The values are Arabic because the API validates them as-is (كجم = kg, لتر = liter, علبة = pack/can, حبة = piece).
           enum: [كجم, لتر, علبة, حبة]
           example: كجم
         categoryId:
@@ -270,17 +274,17 @@ components:
           type: string
           maxLength: 150
           nullable: true
-          example: أرز بسمتي طويل الحبة درجة أولى
+          example: Long-grain basmati rice, first grade
 
 paths:
   /:
     get:
       tags: [System]
-      summary: الصفحة الرئيسية للـ API
-      description: تعرض حالة الخادم ورابط التوثيق التفاعلي
+      summary: API root
+      description: Returns the server status and a link to the interactive documentation
       responses:
         '200':
-          description: نجاح
+          description: Success
           content:
             application/json:
               schema:
@@ -294,7 +298,7 @@ paths:
                     properties:
                       name:
                         type: string
-                        example: سعرلي LY API
+                        example: Saerli LY API
                       docs:
                         type: string
                         example: http://localhost:4000/api-docs
@@ -305,10 +309,10 @@ paths:
   /health:
     get:
       tags: [System]
-      summary: فحص جاهزية الخادم
+      summary: Server health check
       responses:
         '200':
-          description: الخادم يعمل بشكل سليم
+          description: The server is running normally
           content:
             application/json:
               schema:
@@ -330,11 +334,11 @@ paths:
   /config/public:
     get:
       tags: [System]
-      summary: الإعدادات العامة للتطبيق
-      description: يعيد حالة تفعيل OTP وأرقام تواصل الإدارة المخصصة
+      summary: Public app settings
+      description: Returns whether OTP is enabled and the admin contact numbers
       responses:
         '200':
-          description: نجاح
+          description: Success
           content:
             application/json:
               schema:
@@ -359,7 +363,7 @@ paths:
   /auth/otp/send:
     post:
       tags: [Auth]
-      summary: إرسال رمز التحقق OTP (عند التفعيل)
+      summary: Send an OTP verification code (when enabled)
       requestBody:
         required: true
         content:
@@ -373,9 +377,9 @@ paths:
                   example: "0912345678"
       responses:
         '200':
-          description: تم إرسال رمز التحقق
+          description: Verification code sent
         '400':
-          description: OTP غير مفعل
+          description: OTP is not enabled
           content:
             application/json:
               schema:
@@ -384,7 +388,7 @@ paths:
   /auth/register:
     post:
       tags: [Auth]
-      summary: إنشاء حساب جديد
+      summary: Create a new account
       requestBody:
         required: true
         content:
@@ -395,7 +399,7 @@ paths:
               properties:
                 name:
                   type: string
-                  example: عمر الترهوني
+                  example: Omar Al-Tarhouni
                 phone:
                   type: string
                   example: "0915556677"
@@ -408,19 +412,19 @@ paths:
                   example: "1234"
       responses:
         '201':
-          description: تم إنشاء الحساب بنجاح
+          description: Account created successfully
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/AuthTokensResponse'
         '409':
-          description: رقم الهاتف مسجل مسبقاً
+          description: Phone number is already registered
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '422':
-          description: خطأ في التحقق من البيانات
+          description: Validation error
           content:
             application/json:
               schema:
@@ -429,13 +433,10 @@ paths:
   /auth/login:
     post:
       tags: [Auth]
-      summary: تسجيل الدخول
+      summary: Log in
       description: |
-        حسابات التجربة الافتراضية بعد تشغيل seed:
-        - الإدارة: `0910000000` / `Admin@123456`
-        - تاجر مفعل: `0912222221` / `Merchant@123`
-        - تاجر منتهي: `0912222224` / `Merchant@123`
-        - مواطن: `0921111111` / `Citizen@123`
+        Demo accounts are created by the seed script in development only (see the backend README).
+        Never run the seed script on the production database.
       requestBody:
         required: true
         content:
@@ -446,19 +447,19 @@ paths:
               properties:
                 phone:
                   type: string
-                  example: "0910000000"
+                  example: "0921111111"
                 password:
                   type: string
-                  example: "Admin@123456"
+                  example: "Citizen@123"
       responses:
         '200':
-          description: تم تسجيل الدخول بنجاح
+          description: Logged in successfully
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/AuthTokensResponse'
         '401':
-          description: بيانات الدخول غير صحيحة
+          description: Invalid credentials
           content:
             application/json:
               schema:
@@ -467,7 +468,7 @@ paths:
   /auth/refresh:
     post:
       tags: [Auth]
-      summary: تحديث رمز الدخول (Refresh Token Rotation)
+      summary: Refresh the access token (refresh token rotation)
       requestBody:
         required: true
         content:
@@ -481,13 +482,13 @@ paths:
                   example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
       responses:
         '200':
-          description: تم إصدار رموز جديدة بنجاح
+          description: New tokens issued successfully
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/AuthTokensResponse'
         '401':
-          description: رمز التحديث منتهي أو غير صالح
+          description: Refresh token is expired or invalid
           content:
             application/json:
               schema:
@@ -496,7 +497,7 @@ paths:
   /auth/logout:
     post:
       tags: [Auth]
-      summary: تسجيل الخروج وإلغاء رمز التحديث
+      summary: Log out and revoke the refresh token
       requestBody:
         required: false
         content:
@@ -509,17 +510,17 @@ paths:
                   example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
       responses:
         '200':
-          description: تم تسجيل الخروج بنجاح
+          description: Logged out successfully
 
   /auth/me:
     get:
       tags: [Auth]
-      summary: جلب بيانات المستخدم الحالي
+      summary: Get the current user
       security:
         - bearerAuth: []
       responses:
         '200':
-          description: بيانات الحساب
+          description: Account details
           content:
             application/json:
               schema:
@@ -534,7 +535,7 @@ paths:
                       user:
                         $ref: '#/components/schemas/User'
         '401':
-          description: غير مصرح
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -543,12 +544,12 @@ paths:
   /auth/account:
     delete:
       tags: [Auth]
-      summary: حذف الحساب نهائياً (متطلب App Store)
+      summary: Permanently delete the account (App Store requirement)
       security:
         - bearerAuth: []
       responses:
         '200':
-          description: تم حذف الحساب وجميع بياناته بنجاح
+          description: Account and all its data deleted successfully
           content:
             application/json:
               schema:
@@ -562,9 +563,9 @@ paths:
                     properties:
                       message:
                         type: string
-                        example: تم حذف الحساب وجميع بياناته بنجاح
+                        example: Account and all its data were deleted successfully
         '401':
-          description: غير مصرح
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -573,7 +574,7 @@ paths:
   /users/me/role:
     patch:
       tags: [Users]
-      summary: اختيار نوع الحساب مرة واحدة بعد التسجيل
+      summary: Choose the account type once after registration
       security:
         - bearerAuth: []
       requestBody:
@@ -590,9 +591,9 @@ paths:
                   example: merchant
       responses:
         '200':
-          description: تم حفظ الدور وإصدار Access Token محدث
+          description: Role saved and a refreshed access token issued
         '409':
-          description: تم تحديد الدور مسبقاً ولا يمكن تغييره
+          description: Role was already set and cannot be changed
           content:
             application/json:
               schema:
@@ -601,10 +602,10 @@ paths:
   /categories:
     get:
       tags: [Categories]
-      summary: جلب جميع التصنيفات الغذائية
+      summary: Get all food categories
       responses:
         '200':
-          description: قائمة التصنيفات
+          description: List of categories
           content:
             application/json:
               schema:
@@ -621,42 +622,42 @@ paths:
   /products/search:
     get:
       tags: [Products]
-      summary: البحث عن المنتجات الغذائية ومقارنة الأسعار
+      summary: Search food products and compare prices
       description: |
-        يرتب النتائج افتراضياً من الأرخص إلى الأغلى (`price_asc`)، ويستبعد تلقائياً منتجات التجار غير المفعلين والمنتجات منتهية الصلاحية، ويحسب المسافة عبر معادلة Haversine عند تمرير `lat` و`lng`.
+        Results are sorted from cheapest to most expensive by default (`price_asc`). Products from inactive merchants and expired products are excluded automatically. Distance is calculated with the Haversine formula when `lat` and `lng` are provided.
       parameters:
         - in: query
           name: q
           schema:
             type: string
-          description: كلمة البحث في اسم المنتج أو وصفه
-          example: زيت
+          description: Search keyword matched against the product name or description
+          example: oil
         - in: query
           name: category
           schema:
             type: integer
-          description: معرف التصنيف الغذائي
+          description: Food category ID
           example: 2
         - in: query
           name: lat
           schema:
             type: number
             format: float
-          description: خط العرض للمواطن
+          description: Citizen latitude
           example: 32.8872
         - in: query
           name: lng
           schema:
             type: number
             format: float
-          description: خط الطول للمواطن
+          description: Citizen longitude
           example: 13.1913
         - in: query
           name: maxDistance
           schema:
             type: number
             format: float
-          description: أقصى مسافة بالكيلومتر (مثال 5 أو 10 أو 20)
+          description: Maximum distance in kilometers (e.g. 5, 10, or 20)
           example: 20
         - in: query
           name: sort
@@ -664,7 +665,7 @@ paths:
             type: string
             enum: [price_asc, price_desc, distance_asc]
             default: price_asc
-          description: طريقة الترتيب (الافتراضي من الأرخص للأغلى)
+          description: Sort order (default is cheapest first)
         - in: query
           name: page
           schema:
@@ -678,7 +679,7 @@ paths:
             maximum: 50
       responses:
         '200':
-          description: نتائج البحث مرتبة ومقسمة لصفحات
+          description: Sorted and paginated search results
           content:
             application/json:
               schema:
@@ -697,7 +698,7 @@ paths:
   /products/{id}:
     get:
       tags: [Products]
-      summary: تفاصيل منتج ومعلومات المتجر
+      summary: Product details and shop information
       parameters:
         - in: path
           name: id
@@ -717,7 +718,7 @@ paths:
           example: 13.1913
       responses:
         '200':
-          description: تفاصيل المنتج
+          description: Product details
           content:
             application/json:
               schema:
@@ -729,7 +730,7 @@ paths:
                   data:
                     $ref: '#/components/schemas/ProductSearchItem'
         '404':
-          description: المنتج غير موجود أو غير متاح
+          description: Product not found or not available
           content:
             application/json:
               schema:
@@ -738,21 +739,21 @@ paths:
   /merchant/me:
     get:
       tags: [Merchant]
-      summary: لوحة معلومات التاجر وحالة الاشتراك
+      summary: Merchant dashboard and subscription status
       security:
         - bearerAuth: []
       responses:
         '200':
-          description: بيانات المتجر وحالة الاشتراك وعدد المنتجات
+          description: Shop details, subscription status, and product count
         '403':
-          description: يتطلب حساب تاجر
+          description: A merchant account is required
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
     patch:
       tags: [Merchant]
-      summary: إعداد أو تحديث بيانات المتجر والموقع
+      summary: Set up or update shop details and location
       security:
         - bearerAuth: []
       requestBody:
@@ -765,13 +766,13 @@ paths:
               properties:
                 shopName:
                   type: string
-                  example: سوق البركة للمواد الغذائية
+                  example: Al-Baraka Food Market
                 city:
                   type: string
-                  example: طرابلس
+                  example: Tripoli
                 address:
                   type: string
-                  example: شارع الجمهورية، بالقرب من ميدان الشهداء
+                  example: Al-Jumhuriya Street, near Martyrs' Square
                 lat:
                   type: number
                   example: 32.8872
@@ -780,12 +781,12 @@ paths:
                   example: 13.1913
       responses:
         '200':
-          description: تم حفظ بيانات المتجر بنجاح
+          description: Shop details saved successfully
 
   /merchant/products:
     get:
       tags: [Merchant]
-      summary: قائمة منتجات التاجر مع شارة انتهاء الصلاحية
+      summary: List the merchant's products with an expired badge
       security:
         - bearerAuth: []
       parameters:
@@ -793,7 +794,7 @@ paths:
           name: search
           schema:
             type: string
-          example: أرز
+          example: rice
         - in: query
           name: page
           schema:
@@ -806,10 +807,10 @@ paths:
             default: 20
       responses:
         '200':
-          description: قائمة منتجات التاجر
+          description: List of the merchant's products
     post:
       tags: [Merchant]
-      summary: إضافة منتج جديد (يتطلب اشتراكاً مفعلاً)
+      summary: Add a new product (requires an active subscription)
       security:
         - bearerAuth: []
       requestBody:
@@ -820,9 +821,9 @@ paths:
               $ref: '#/components/schemas/MerchantProductInput'
       responses:
         '201':
-          description: تم إضافة المنتج بنجاح
+          description: Product added successfully
         '403':
-          description: الاشتراك منتهي
+          description: Subscription has expired
           content:
             application/json:
               schema:
@@ -831,7 +832,7 @@ paths:
   /merchant/products/{id}:
     patch:
       tags: [Merchant]
-      summary: تعديل منتج للتاجر
+      summary: Update a merchant product
       security:
         - bearerAuth: []
       parameters:
@@ -848,16 +849,16 @@ paths:
               $ref: '#/components/schemas/MerchantProductInput'
       responses:
         '200':
-          description: تم تعديل المنتج بنجاح
+          description: Product updated successfully
         '403':
-          description: الاشتراك منتهي
+          description: Subscription has expired
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
     delete:
       tags: [Merchant]
-      summary: حذف منتج للتاجر
+      summary: Delete a merchant product
       security:
         - bearerAuth: []
       parameters:
@@ -868,12 +869,12 @@ paths:
             type: integer
       responses:
         '200':
-          description: تم حذف المنتج بنجاح
+          description: Product deleted successfully
 
   /upload/image:
     post:
       tags: [Upload]
-      summary: رفع صورة منتج (JPG/PNG/WebP بحد أقصى 5 ميجابايت)
+      summary: Upload a product image (JPG/PNG/WebP, max 5 MB)
       security:
         - bearerAuth: []
       requestBody:
@@ -889,7 +890,7 @@ paths:
                   format: binary
       responses:
         '201':
-          description: تم رفع الصورة بنجاح
+          description: Image uploaded successfully
           content:
             application/json:
               schema:
@@ -908,12 +909,12 @@ paths:
   /admin/stats:
     get:
       tags: [Admin]
-      summary: إحصائيات لوحة التحكم
+      summary: Dashboard statistics
       security:
         - bearerAuth: []
       responses:
         '200':
-          description: إحصائيات التجار والمنتجات والمواطنين
+          description: Merchant, product, and citizen statistics
           content:
             application/json:
               schema:
@@ -944,7 +945,7 @@ paths:
   /admin/merchants:
     get:
       tags: [Admin]
-      summary: قائمة التجار مع البحث والتصفية
+      summary: List merchants with search and filtering
       security:
         - bearerAuth: []
       parameters:
@@ -952,7 +953,7 @@ paths:
           name: search
           schema:
             type: string
-          example: البركة
+          example: Baraka
         - in: query
           name: status
           schema:
@@ -971,12 +972,12 @@ paths:
             default: 20
       responses:
         '200':
-          description: قائمة التجار
+          description: List of merchants
 
   /admin/merchants/{id}:
     get:
       tags: [Admin]
-      summary: تفاصيل التاجر وسجل الاشتراكات
+      summary: Merchant details and subscription history
       security:
         - bearerAuth: []
       parameters:
@@ -988,12 +989,12 @@ paths:
           example: 1
       responses:
         '200':
-          description: تفاصيل التاجر وسجل التفعيلات
+          description: Merchant details and activation history
 
   /admin/merchants/{id}/activate:
     post:
       tags: [Admin]
-      summary: تفعيل أو تجديد اشتراك التاجر وتسجيل العملية
+      summary: Activate or renew a merchant subscription and log the action
       security:
         - bearerAuth: []
       parameters:
@@ -1016,18 +1017,18 @@ paths:
                   example: 30
                 note:
                   type: string
-                  example: تم التحويل عبر مصرف الجمهورية
+                  example: Bank transfer received via Jumhouria Bank
                 renew:
                   type: boolean
                   default: false
       responses:
         '200':
-          description: تم تفعيل اشتراك التاجر بنجاح
+          description: Merchant subscription activated successfully
 
   /admin/merchants/{id}/deactivate:
     post:
       tags: [Admin]
-      summary: تعطيل اشتراك التاجر يدوياً
+      summary: Manually deactivate a merchant subscription
       security:
         - bearerAuth: []
       parameters:
@@ -1039,20 +1040,20 @@ paths:
           example: 4
       responses:
         '200':
-          description: تم تعطيل التاجر بنجاح
+          description: Merchant deactivated successfully
 
   /admin/categories:
     get:
       tags: [Admin]
-      summary: قائمة التصنيفات مع عدد المنتجات
+      summary: List categories with product counts
       security:
         - bearerAuth: []
       responses:
         '200':
-          description: قائمة التصنيفات
+          description: List of categories
     post:
       tags: [Admin]
-      summary: إضافة تصنيف جديد
+      summary: Create a new category
       security:
         - bearerAuth: []
       requestBody:
@@ -1065,15 +1066,15 @@ paths:
               properties:
                 name:
                   type: string
-                  example: مشروبات وعصائر
+                  example: Beverages and Juices
       responses:
         '201':
-          description: تم إنشاء التصنيف بنجاح
+          description: Category created successfully
 
   /admin/categories/{id}:
     patch:
       tags: [Admin]
-      summary: تعديل اسم التصنيف
+      summary: Rename a category
       security:
         - bearerAuth: []
       parameters:
@@ -1092,13 +1093,13 @@ paths:
               properties:
                 name:
                   type: string
-                  example: مشروبات باردة وساخنة
+                  example: Cold and Hot Beverages
       responses:
         '200':
-          description: تم تحديث التصنيف بنجاح
+          description: Category updated successfully
     delete:
       tags: [Admin]
-      summary: حذف تصنيف
+      summary: Delete a category
       security:
         - bearerAuth: []
       parameters:
@@ -1109,9 +1110,9 @@ paths:
             type: integer
       responses:
         '200':
-          description: تم حذف التصنيف بنجاح
+          description: Category deleted successfully
         '409':
-          description: لا يمكن حذف التصنيف لوجود منتجات مرتبطة به
+          description: Category cannot be deleted because it has linked products
           content:
             application/json:
               schema:

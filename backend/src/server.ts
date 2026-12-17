@@ -10,20 +10,6 @@ import {
 } from './jobs/subscriptionCron';
 
 async function bootstrap() {
-  try {
-    console.log('[DB] Syncing database schema...');
-    execSync('npx prisma db push --skip-generate', { stdio: 'inherit' });
-    console.log('[DB] Database schema synced successfully.');
-
-    const prepareScript = path.resolve(process.cwd(), 'prisma/prepare-prod.ts');
-    if (fs.existsSync(prepareScript)) {
-      console.log('[DB] Executing prepare-prod seed script...');
-      execSync('npx tsx prisma/prepare-prod.ts', { stdio: 'inherit' });
-      console.log('[DB] Seed script executed successfully.');
-    }
-  } catch (err) {
-    console.error('[DB ERROR] Database initialization failed:', err);
-  }
 
   const app = createApp();
 
