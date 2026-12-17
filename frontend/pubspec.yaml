@@ -51,12 +51,14 @@ flutter:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/logo/logo.png"
+  image_path: "assets/logo/app_icon.png"
   remove_alpha_ios: true
+  adaptive_icon_background: "#1E8E1E"
+  adaptive_icon_foreground: "assets/logo/app_icon_foreground.png"
 
 flutter_native_splash:
   color: "#FFFFFF"
-  image: assets/logo/logo.png
+  image: assets/logo/splash_logo.png
   android_12:
     color: "#FFFFFF"
-    image: assets/logo/logo.png
+    image: assets/logo/splash_logo.png
