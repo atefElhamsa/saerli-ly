@@ -9,7 +9,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_feedback_dialog.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/responsive_layout.dart';
-import '../../../../core/widgets/saerli_logo.dart';
+import '../../../../core/widgets/app_logo.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
 
@@ -63,7 +63,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const SaerliLogo(size: 72),
+                        const AppLogo(size: 72),
                         const SizedBox(height: AppSpacing.lg),
                         Text(
                           AppStrings.loginTitle,

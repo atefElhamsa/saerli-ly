@@ -7,7 +7,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_feedback_dialog.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/responsive_layout.dart';
-import '../../../../core/widgets/saerli_logo.dart';
+import '../../../../core/widgets/app_logo.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../citizen/domain/entities/category_entity.dart';
@@ -50,7 +50,7 @@ class _AdminShellScreenState extends State<AdminShellScreen> {
         title: const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SaerliLogo(size: 30, showWordmark: false),
+            AppLogo(size: 30, showWordmark: false),
             SizedBox(width: AppSpacing.xs),
             Flexible(
               child: Text(

@@ -9,7 +9,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_feedback_dialog.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/responsive_layout.dart';
-import '../../../../core/widgets/saerli_logo.dart';
+import '../../../../core/widgets/app_logo.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
 
@@ -72,7 +72,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const SaerliLogo(size: 56, showWordmark: false),
+                        const AppLogo(size: 56, showWordmark: false),
                         const SizedBox(height: AppSpacing.md),
                         Text(
                           AppStrings.registerSubtitle,

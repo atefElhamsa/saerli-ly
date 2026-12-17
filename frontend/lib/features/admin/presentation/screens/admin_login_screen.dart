@@ -6,7 +6,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_feedback_dialog.dart';
 import '../../../../core/widgets/app_text_field.dart';
-import '../../../../core/widgets/saerli_logo.dart';
+import '../../../../core/widgets/app_logo.dart';
 import '../../../auth/domain/entities/user_entity.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../auth/presentation/cubit/auth_state.dart';
@@ -75,7 +75,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const SaerliLogo(size: 72),
+                          const AppLogo(size: 72),
                           const SizedBox(height: AppSpacing.md),
                           Text(
                             AppStrings.adminPanelTitle,

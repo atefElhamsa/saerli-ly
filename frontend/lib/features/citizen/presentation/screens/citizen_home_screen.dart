@@ -10,7 +10,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/product_card.dart';
 import '../../../../core/widgets/responsive_layout.dart';
-import '../../../../core/widgets/saerli_logo.dart';
+import '../../../../core/widgets/app_logo.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../domain/repositories/citizen_repository.dart';
 import '../cubit/citizen_search_cubit.dart';
@@ -100,7 +100,7 @@ class _CitizenHomeScreenState extends State<CitizenHomeScreen> {
         title: const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SaerliLogo(size: 32, showWordmark: false),
+            AppLogo(size: 32, showWordmark: false),
             SizedBox(width: AppSpacing.xs),
             Text(AppStrings.appName),
           ],
