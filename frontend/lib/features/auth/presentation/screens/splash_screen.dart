@@ -11,7 +11,7 @@ class SplashScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primary,
+      backgroundColor: Colors.white,
       body: SafeArea(
         child: Center(
           child: Column(
@@ -20,7 +20,7 @@ class SplashScreen extends StatelessWidget {
               const AppLogo(
                 size: 96,
                 showWordmark: true,
-                lightText: true,
+                lightText: false,
               )
                   .animate()
                   .fadeIn(duration: 450.ms)
@@ -29,7 +29,8 @@ class SplashScreen extends StatelessWidget {
               Text(
                 AppStrings.splashTagline,
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: Colors.white.withValues(alpha: 0.9),
+                      color: AppColors.textSecondary,
+                      fontWeight: FontWeight.w600,
                     ),
               ).animate().fadeIn(delay: 250.ms, duration: 400.ms),
               const SizedBox(height: AppSpacing.xl),
@@ -38,7 +39,7 @@ class SplashScreen extends StatelessWidget {
                 height: 28,
                 child: CircularProgressIndicator(
                   strokeWidth: 2.6,
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                  valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
                 ),
               ),
             ],
